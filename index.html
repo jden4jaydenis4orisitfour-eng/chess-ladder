@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess Ladder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="game-shell">
+      <aside class="side-panel">
+        <div class="brand">
+          <span class="mark">♛</span>
+          <div>
+            <h1>Chess Ladder</h1>
+            <p>Friend match or bot climb</p>
+          </div>
+        </div>
+
+        <div class="mode-grid" aria-label="Game modes">
+          <button class="mode-card active" id="friendMode" type="button">
+            <span>♙</span>
+            <strong>Friend</strong>
+          </button>
+          <button class="mode-card" id="botMode" type="button">
+            <span>♞</span>
+            <strong>Bot</strong>
+          </button>
+        </div>
+
+        <div class="ladder" id="ladder">
+          <div class="rung active" data-level="easy">
+            <span>1</span>
+            <div>
+              <strong>Easy</strong>
+              <small>Makes many mistakes</small>
+            </div>
+          </div>
+          <div class="rung locked" data-level="medium">
+            <span>2</span>
+            <div>
+              <strong>Medium</strong>
+              <small>Challenging, still human</small>
+            </div>
+          </div>
+          <div class="rung locked" data-level="hard">
+            <span>3</span>
+            <div>
+              <strong>Hard</strong>
+              <small>Deep search, brutal play</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-panel">
+          <p class="label">Turn</p>
+          <div class="turn-badge" id="turnBadge">White to move</div>
+          <p class="message" id="message">Choose a piece to begin.</p>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="newGame" type="button">New Game</button>
+          <button class="secondary" id="flipBoard" type="button">Flip Board</button>
+        </div>
+      </aside>
+
+      <section class="board-area">
+        <div class="captured-row" id="capturedBlack" aria-label="White captured pieces"></div>
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="Chess board"></div>
+        </div>
+        <div class="captured-row" id="capturedWhite" aria-label="Black captured pieces"></div>
+      </section>
+
+      <aside class="moves-panel">
+        <div>
+          <p class="label">Moves</p>
+          <ol class="moves" id="moveList"></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

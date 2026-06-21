@@ -11,6 +11,11 @@ const flipBoardBtn = document.getElementById("flipBoard");
 const ladderEl = document.getElementById("ladder");
 const promotionModalEl = document.getElementById("promotionModal");
 const promotionChoicesEl = document.getElementById("promotionChoices");
+const timeModalEl = document.getElementById("timeModal");
+const whiteClockEl = document.getElementById("whiteClock");
+const blackClockEl = document.getElementById("blackClock");
+const whiteClockCardEl = document.getElementById("whiteClockCard");
+const blackClockCardEl = document.getElementById("blackClockCard");
 
 const PIECES = {
   wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
@@ -20,6 +25,7 @@ const PIECES = {
 const VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
 const FILES = "abcdefgh";
 const LEVELS = ["easy", "medium", "hard"];
+const TIME_CONTROLS = { normal: 10 * 60, bullet: 2 * 60 };
 
 let board;
 let turn;
@@ -37,6 +43,12 @@ let history = [];
 let lastMove = null;
 let gameOver = false;
 let pendingPromotion = null;
+let gameReady = false;
+let timeControl = "normal";
+let whiteTime = TIME_CONTROLS.normal;
+let blackTime = TIME_CONTROLS.normal;
+let timerId = null;
+let lastTick = null;
 
 function startingBoard() {
   return [
@@ -64,9 +76,13 @@ function resetGame() {
   lastMove = null;
   gameOver = false;
   pendingPromotion = null;
+  gameReady = false;
+  setClockTimes(TIME_CONTROLS[timeControl]);
+  stopClock();
   closePromotionChoice();
   render();
-  setMessage(gameMode === "bot" ? `Beat the ${botLevelLabel()} bot to unlock the next level.` : "White to move.");
+  showTimeChoice();
+  setMessage("Choose Normal or Bullet before the first move.");
 }
 
 function render() {
@@ -105,10 +121,15 @@ function render() {
   renderMoves();
   renderCaptured();
   renderLadder();
+  renderClocks();
 }
 
 function handleSquareClick(r, c) {
   if (pendingPromotion) return;
+  if (!gameReady) {
+    setMessage("Choose Normal or Bullet before the first move.");
+    return;
+  }
   if (gameOver || (gameMode === "bot" && turn === "b")) return;
   const piece = board[r][c];
 
@@ -142,6 +163,7 @@ function afterMove() {
   selected = null;
   legalTargets = [];
   const state = gameState();
+  renderClocks();
   render();
 
   if (state.over) {
@@ -157,7 +179,7 @@ function afterMove() {
 }
 
 function botMove() {
-  if (gameOver || turn !== "b") return;
+  if (!gameReady || gameOver || turn !== "b") return;
   const move = chooseBotMove(botLevel);
   if (!move) return;
   if (move.promotion) move.promotion = "Q";
@@ -199,6 +221,79 @@ function choosePromotion(type) {
 function closePromotionChoice() {
   promotionModalEl.classList.add("hidden");
   promotionChoicesEl.innerHTML = "";
+}
+
+function showTimeChoice() {
+  timeModalEl.classList.remove("hidden");
+}
+
+function chooseTimeControl(control) {
+  timeControl = control;
+  setClockTimes(TIME_CONTROLS[control]);
+  gameReady = true;
+  timeModalEl.classList.add("hidden");
+  startClock();
+  render();
+  setMessage(gameMode === "bot" ? `Beat the ${botLevelLabel()} bot to unlock the next level.` : "White to move.");
+}
+
+function setClockTimes(seconds) {
+  whiteTime = seconds;
+  blackTime = seconds;
+  renderClocks();
+}
+
+function startClock() {
+  stopClock();
+  lastTick = Date.now();
+  timerId = window.setInterval(tickClock, 250);
+}
+
+function stopClock() {
+  if (timerId) window.clearInterval(timerId);
+  timerId = null;
+  lastTick = null;
+}
+
+function tickClock() {
+  if (!gameReady || gameOver || pendingPromotion) {
+    lastTick = Date.now();
+    return;
+  }
+  const now = Date.now();
+  const elapsed = (now - lastTick) / 1000;
+  lastTick = now;
+
+  if (turn === "w") whiteTime = Math.max(0, whiteTime - elapsed);
+  else blackTime = Math.max(0, blackTime - elapsed);
+
+  renderClocks();
+  if (whiteTime <= 0) finishTimeout("w");
+  if (blackTime <= 0) finishTimeout("b");
+}
+
+function renderClocks() {
+  whiteClockEl.textContent = formatClock(whiteTime);
+  blackClockEl.textContent = formatClock(blackTime);
+  whiteClockCardEl.classList.toggle("active", turn === "w" && gameReady && !gameOver);
+  blackClockCardEl.classList.toggle("active", turn === "b" && gameReady && !gameOver);
+  whiteClockCardEl.classList.toggle("low-time", whiteTime <= 15 && gameReady && !gameOver);
+  blackClockCardEl.classList.toggle("low-time", blackTime <= 15 && gameReady && !gameOver);
+}
+
+function finishTimeout(loser) {
+  gameOver = true;
+  stopClock();
+  const winner = opposite(loser);
+  setMessage(`${winner === "w" ? "White" : "Black"} wins on time.`);
+  render();
+}
+
+function formatClock(seconds) {
+  const safeSeconds = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const rest = safeSeconds % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
 
 function chooseBotMove(level) {
@@ -541,6 +636,7 @@ function gameState() {
 
 function finishGame(state) {
   gameOver = true;
+  stopClock();
   let text = state.reason === "stalemate" || state.reason === "draw" ? "Draw game." : `${state.winner === "w" ? "White" : "Black"} wins by checkmate.`;
   if (gameMode === "bot" && state.winner === "w") {
     const currentIndex = LEVELS.indexOf(botLevel);
@@ -686,6 +782,10 @@ newGameBtn.addEventListener("click", resetGame);
 flipBoardBtn.addEventListener("click", () => {
   flipped = !flipped;
   render();
+});
+
+document.querySelectorAll(".time-choice").forEach(button => {
+  button.addEventListener("click", () => chooseTimeControl(button.dataset.time));
 });
 
 resetGame();

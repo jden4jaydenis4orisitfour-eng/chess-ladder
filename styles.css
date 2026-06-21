@@ -231,10 +231,67 @@ small {
 }
 
 .board-area {
+  position: relative;
   display: grid;
   grid-template-rows: minmax(30px, auto) auto minmax(30px, auto);
   gap: 10px;
   align-content: center;
+}
+
+.clock-stack {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  display: grid;
+  gap: 7px;
+  width: min(150px, 34vw);
+  transform: translateY(-8px);
+}
+
+.clock-card {
+  border: 1px solid rgba(216, 205, 184, 0.92);
+  background: rgba(255, 250, 240, 0.94);
+  box-shadow: 0 10px 30px rgba(23, 33, 31, 0.16);
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+
+.clock-card span {
+  color: #58615c;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.clock-card strong {
+  font-size: 20px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-card.active {
+  background: var(--leaf-dark);
+  color: var(--paper);
+  border-color: var(--leaf-dark);
+}
+
+.clock-card.active span {
+  color: rgba(247, 242, 232, 0.82);
+}
+
+.clock-card.low-time {
+  background: var(--danger);
+  color: #fff8e9;
+  border-color: var(--danger);
+}
+
+.clock-card.low-time span {
+  color: rgba(255, 248, 233, 0.86);
 }
 
 .board-wrap {
@@ -348,7 +405,8 @@ small {
   font-weight: 800;
 }
 
-.promotion-modal {
+.promotion-modal,
+.time-modal {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -358,16 +416,55 @@ small {
   background: rgba(23, 33, 31, 0.52);
 }
 
-.promotion-modal.hidden {
+.promotion-modal.hidden,
+.time-modal.hidden {
   display: none;
 }
 
-.promotion-box {
+.promotion-box,
+.time-box {
   width: min(360px, 100%);
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: 0 24px 70px rgba(23, 33, 31, 0.34);
   padding: 18px;
+}
+
+.time-box {
+  width: min(420px, 100%);
+}
+
+.time-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.time-choice {
+  min-height: 104px;
+  border: 1px solid var(--line);
+  background: #fbf5e9;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.time-choice strong {
+  font-size: 22px;
+}
+
+.time-choice span {
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+  color: #60685f;
+}
+
+.time-choice:hover {
+  transform: translateY(-2px);
+  background: var(--gold);
 }
 
 .promotion-choices {
@@ -412,6 +509,11 @@ small {
   .moves-panel {
     max-height: 220px;
   }
+
+  .clock-stack {
+    top: 8px;
+    right: 8px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -430,5 +532,21 @@ small {
 
   .piece {
     font-size: clamp(28px, 10vw, 46px);
+  }
+
+  .clock-stack {
+    width: min(132px, 40vw);
+  }
+
+  .clock-card {
+    padding: 6px 8px;
+  }
+
+  .clock-card strong {
+    font-size: 17px;
+  }
+
+  .time-choices {
+    grid-template-columns: 1fr;
   }
 }

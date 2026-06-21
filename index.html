@@ -66,6 +66,16 @@
       </aside>
 
       <section class="board-area">
+        <div class="clock-stack" aria-label="Game clocks">
+          <div class="clock-card" id="blackClockCard">
+            <span>Black</span>
+            <strong id="blackClock">10:00</strong>
+          </div>
+          <div class="clock-card active" id="whiteClockCard">
+            <span>White</span>
+            <strong id="whiteClock">10:00</strong>
+          </div>
+        </div>
         <div class="captured-row" id="capturedBlack" aria-label="White captured pieces"></div>
         <div class="board-wrap">
           <div class="board" id="board" aria-label="Chess board"></div>
@@ -85,6 +95,21 @@
     <div class="promotion-box">
       <p class="label" id="promotionTitle">Promote Pawn</p>
       <div class="promotion-choices" id="promotionChoices"></div>
+    </div>
+  </div>
+  <div class="time-modal hidden" id="timeModal" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+    <div class="time-box">
+      <p class="label" id="timeTitle">Choose Time</p>
+      <div class="time-choices">
+        <button class="time-choice" data-time="normal" type="button">
+          <strong>Normal</strong>
+          <span>10 minutes</span>
+        </button>
+        <button class="time-choice" data-time="bullet" type="button">
+          <strong>Bullet</strong>
+          <span>2 minutes</span>
+        </button>
+      </div>
     </div>
   </div>
   <script src="script.js"></script>

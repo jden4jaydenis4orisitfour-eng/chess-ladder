@@ -9,6 +9,8 @@ const botModeBtn = document.getElementById("botMode");
 const newGameBtn = document.getElementById("newGame");
 const flipBoardBtn = document.getElementById("flipBoard");
 const ladderEl = document.getElementById("ladder");
+const promotionModalEl = document.getElementById("promotionModal");
+const promotionChoicesEl = document.getElementById("promotionChoices");
 
 const PIECES = {
   wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
@@ -34,6 +36,7 @@ let moveNumber = 1;
 let history = [];
 let lastMove = null;
 let gameOver = false;
+let pendingPromotion = null;
 
 function startingBoard() {
   return [
@@ -60,6 +63,8 @@ function resetGame() {
   history = [];
   lastMove = null;
   gameOver = false;
+  pendingPromotion = null;
+  closePromotionChoice();
   render();
   setMessage(gameMode === "bot" ? `Beat the ${botLevelLabel()} bot to unlock the next level.` : "White to move.");
 }
@@ -103,12 +108,18 @@ function render() {
 }
 
 function handleSquareClick(r, c) {
+  if (pendingPromotion) return;
   if (gameOver || (gameMode === "bot" && turn === "b")) return;
   const piece = board[r][c];
 
   if (selected) {
     const move = legalTargets.find(candidate => candidate.to.r === r && candidate.to.c === c);
     if (move) {
+      if (move.promotion) {
+        pendingPromotion = move;
+        showPromotionChoice(move);
+        return;
+      }
       makeMove(move);
       afterMove();
       return;
@@ -149,8 +160,45 @@ function botMove() {
   if (gameOver || turn !== "b") return;
   const move = chooseBotMove(botLevel);
   if (!move) return;
+  if (move.promotion) move.promotion = "Q";
   makeMove(move);
   afterMove();
+}
+
+function showPromotionChoice(move) {
+  const color = colorOf(move.piece);
+  const choices = [
+    { type: "Q", label: "Queen" },
+    { type: "R", label: "Rook" },
+    { type: "B", label: "Bishop" },
+    { type: "N", label: "Knight" }
+  ];
+  promotionChoicesEl.innerHTML = "";
+  for (const choice of choices) {
+    const button = document.createElement("button");
+    button.className = "promotion-choice";
+    button.type = "button";
+    button.textContent = PIECES[`${color}${choice.type}`];
+    button.setAttribute("aria-label", choice.label);
+    button.addEventListener("click", () => choosePromotion(choice.type));
+    promotionChoicesEl.appendChild(button);
+  }
+  promotionModalEl.classList.remove("hidden");
+  setMessage("Choose a piece for your pawn.");
+}
+
+function choosePromotion(type) {
+  if (!pendingPromotion) return;
+  pendingPromotion.promotion = type;
+  makeMove(pendingPromotion);
+  pendingPromotion = null;
+  closePromotionChoice();
+  afterMove();
+}
+
+function closePromotionChoice() {
+  promotionModalEl.classList.add("hidden");
+  promotionChoicesEl.innerHTML = "";
 }
 
 function chooseBotMove(level) {
